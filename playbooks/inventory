@@ -1,5 +1,5 @@
-web1 ansible_ssh_host=192.168.56.20
-db1 ansible_ssh_host=192.168.56.30
+web1 ansible_host=192.168.252.17
+db1 ansible_host=192.168.252.18
 
 [webservers]
 web1
@@ -12,5 +12,5 @@ webservers
 dbservers
 
 [datacenter:vars]
-ansible_ssh_user=vagrant
-ansible_ssh_pass=vagrant
+ansible_user=ubuntu
+
