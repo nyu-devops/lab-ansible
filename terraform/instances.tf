@@ -12,6 +12,7 @@ resource "multipass_instance" "client" {
     #cloud-config
     hostname: client
     fqdn: client
+
     users:
       - name: ubuntu
         ssh_authorized_keys:
@@ -26,11 +27,6 @@ resource "multipass_instance" "client" {
       - ansible
       - sshpass
       - tree
-
-    runcmd:
-      - echo '192.168.56.20   web1' >> /etc/hosts
-      - echo '192.168.56.30   db1' >> /etc/hosts
-      - echo '192.168.56.40   client' >> /etc/hosts
 
     ssh_pwauth: false
     disable_root: false
@@ -56,6 +52,7 @@ resource "multipass_instance" "web" {
     #cloud-config
     hostname: web
     fqdn: web
+
     users:
       - name: ubuntu
         ssh_authorized_keys:
@@ -82,6 +79,7 @@ resource "multipass_instance" "db" {
     #cloud-config
     hostname: db
     fqdn: db
+
     users:
       - name: ubuntu
         ssh_authorized_keys:
