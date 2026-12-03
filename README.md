@@ -6,11 +6,11 @@ This lab demonstrates how to use Ansible to create and configure Virtual Machine
 
 ## Setup (Recommended: Terraform + Multipass)
 
-The lab now supports provisioning via **Terraform** and **Multipass** on macOS (and Linux with Multipass installed). This is the recommended setup for students who have Terraform installed.
+The lab now supports provisioning via **Terraform** and **Multipass**. This is the recommended setup for students because Vagrant keeps breaking its support for Docker as a provider so I needed a backup and it works pretty well. This will also show you what Terraform can do as an Infrastructure as Code tool.
 
 ### Prerequisites
 
-- [Terraform](https://developer.hashicorp.com/terraform/downloads) >= 1.0 or [OpenTofu](https://opentofu.org/)
+- [Terraform](https://developer.hashicorp.com/terraform/downloads) >= 1.0
 - [Multipass](https://multipass.run/) >= 1.13
 - SSH key pair in the `keys/` directory (`id_rsa`, `id_rsa.pub`)
   - Generate one with: `cd keys && bash create-keys.sh`
@@ -32,15 +32,34 @@ You can now run `ansible` commands from the client VM. See **Running Ansible** b
 
 For full setup instructions, see [terraform/README.md](./terraform/README.md).
 
+## Setup (Alternative: Vagrant + Docker)
+
+For easy setup, you need to have [Vagrant](https://www.vagrantup.com/) and [Docker Desktop](https://www.docker.com/products/docker-desktop)
+ installed. Then all you have to do is clone this repo and invoke vagrant:
+
+```bash
+git clone https://github.com/nyu-devops/lab-ansible.git
+cd lab-ansible
+vagrant up
+vagrant ssh client
+cd /vagrant
+```
+
+You can now run `ansible` commands.
+
 ## Setup (Alternative: Vagrant + VirtualBox)
 
-For easy setup, you need to have [Vagrant](https://www.vagrantup.com/) and [VirtualBox](https://www.virtualbox.org/) installed. Then all you have to do is clone this repo and invoke vagrant:
+**Note:** _This only works on Intel computers (not Apple Silicon)_
 
-    git clone https://github.com/nyu-devops/lab-ansible.git
-    cd lab-ansible
-    vagrant up
-    vagrant ssh client
-    cd /vagrant
+If you are using an Intel computer (macOS or Windows) you can also use [Vagrant](https://www.vagrantup.com/) and [VirtualBox](https://www.virtualbox.org/) installed. Then all you have to do is clone this repo and invoke vagrant:
+
+```bash
+git clone https://github.com/nyu-devops/lab-ansible.git
+cd lab-ansible
+vagrant up
+vagrant ssh client
+cd /vagrant
+```
 
 You can now run `ansible` commands.
 
@@ -48,14 +67,32 @@ You can now run `ansible` commands.
 
 The infrastructure in this repo will create three (3) virtual machines: **client**, **web**, and **db**. Each contains 256MB of memory so all together they will take up 768MB of memory on your laptop while running. The client machine is provided so that you don't have to install Ansible locally on your computer. The other two are a web server and database server which we will configure with Ansible from the client machine.
 
+### Running with Multipass
+
+If you are using Multipass you can ssh into the virtual machine with this command:
+
+```bash
+multipass shell client
+```
+
+### Running with Vagrant
+
+If you are using Vagrant you can ssh into the virtual machine with this command:
+
+```bash
+vagrant ssh client
+```
+
 **Note:** _Because we have multiple virtual machines, you cannot simply use `vagrant ssh` without specifying the VM -- always use `vagrant ssh client` (Vagrant) or `multipass shell client` (Terraform/Multipass) to get to the client VM._
 
 ### Ping for testing connectivity
 
 To see if everything is working you can `vagrant ssh client` or `multipass shell client` and issue the command:
 
-    cd /vagrant
-    ansible -m ping all
+```bash
+cd /vagrant
+ansible -m ping all
+```
 
 It will respond with:
 ```
@@ -79,7 +116,9 @@ db1 | FAILED! => {
 
 What happened? Ansible needs Python installed on all of the nodes in order to work. We can fix this with Ansible by making sure that Python is installed first. Do so run the `prechecks.yaml` playbook like this:
 
-    ansible-playbook prechecks.yaml
+```bash
+ansible-playbook prechecks.yaml
+```
 
 This will respond with:
 ```
@@ -103,8 +142,9 @@ web1                       : ok=3    changed=1    failed=0
 ```
 
 Now we can try and `ping` the nodes again with:
-```
-    ansible -m ping all
+
+```bash
+ansible -m ping all
 ```
 
 It should respond with:
@@ -125,7 +165,9 @@ You can run ad-hoc commands on servers if needed. Since this is not repeatable, 
 
 To run a command on all servers use `all` as the target and `-a` followed by the command:
 
-    ansible all -a 'sudo apt-get update -y'
+```bash
+ansible all -a 'sudo apt-get update -y'
+```
 
 This will run `sudo apt-get update -y` on all servers in the `inventory`.
 
@@ -133,7 +175,9 @@ This will run `sudo apt-get update -y` on all servers in the `inventory`.
 
 But the real power of Ansible is in its playbooks. To see which tasks will be executed when running a playbook use the `--list-tasks` flag:
 
-    ansible-playbook playbook.yaml --list-tasks
+```bash
+ansible-playbook playbook.yaml --list-tasks
+```
 
 You should see output like the following:
 ```
@@ -162,7 +206,9 @@ playbook: playbook.yaml
 
 You can also run the playbooks in _Dry Run_ mode to check what would be changing if you actually ran it. Use the `--check` flag to do this:
 
-    ansible-playbook playbook.yaml --check
+```bash
+ansible-playbook playbook.yaml --check
+```
 
 The check summary will have one failure:
 ```
@@ -177,7 +223,9 @@ That's OK because `apache2` is not installed so it cannot be started.
 
 To run the playbook change your servers use:
 
-    ansible-playbook playbook.yaml
+```bash
+ansible-playbook playbook.yaml
+```
 
 This will execute the commands that are in `playbook.yaml` and display output like the following:
 ```
@@ -235,7 +283,9 @@ web1                       : ok=8    changed=4    unreachable=0    failed=0
 
 The `debugging.yaml` file shows how to register variables during your run that contain information useful in debugging.
 
-    ansible-playbook debugging.yaml
+```bash
+ansible-playbook debugging.yaml
+```
 
 Produces the following output:
 ```
@@ -278,14 +328,16 @@ web1                       : ok=4    changed=1    unreachable=0    failed=0
 ```
 
 You can also add the `-v` parameter when running a playbook to see the commands that are being executed:
+
+```bash
+ansible-playbook -v playbook.yaml
 ```
-    ansible-playbook -v playbook.yaml
-```
+
 Will run the playbook with _verbose_ output.
 
 ## License
 
-Copyright (c) 2016, 2023, John Rofrano. All rights reserved.
+Copyright (c) 2016, 2026, John Rofrano. All rights reserved.
 
 Licensed under the Apache License. See LICENSE
 
