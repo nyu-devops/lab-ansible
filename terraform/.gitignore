@@ -1,0 +1,9 @@
+# Local Terraform state
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Generated keys (already tracked in repo's keys/ directory)
+keys/id_rsa
+keys/id_rsa.pub
+keys/*.pem
